@@ -1,0 +1,957 @@
+:root{
+  --ink:#0b2a6f;               /* 紺（境界線や十字に合わせる） */
+  --bg: rgba(10, 14, 18, 0.55);
+  --glass: rgba(255,255,255,0.16);
+  --glass2: rgba(255,255,255,0.10);
+  --text: #e9eef6;
+  --muted: rgba(233,238,246,0.75);
+  --shadow: 0 10px 30px rgba(0,0,0,0.35);
+}
+
+*{ box-sizing:border-box; }
+html,body{ height:100%; }
+body{
+  margin:0;
+  font-family: system-ui,-apple-system,"Noto Sans JP",sans-serif;
+  color: var(--text);
+  background:#000;
+  overflow:hidden; /* 地図を背景にしてUIだけスクロールしない */
+}
+
+/* ===== Map ===== */
+#mapWrap{
+  position: fixed;
+  inset: 0;
+}
+#map{
+  width:100%;
+  height:100%;
+}
+
+/* 中央十字 */
+#crosshair{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:28px;
+  height:28px;
+  transform: translate(-50%, -50%);
+  pointer-events:none;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(255,255,255,0.7);
+}
+#crosshair::before,
+#crosshair::after{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:50%;
+  background: var(--ink);
+  opacity:0.85;
+  transform: translate(-50%, -50%);
+  border-radius: 2px;
+}
+#crosshair::before{ width:28px; height:2px; }
+#crosshair::after { width:2px; height:28px; }
+
+2
+.fab--soft{
+  background: rgba(255,255,255,0.12);
+}
+
+.topRow2{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.pillBtn{
+  height:34px;
+  padding:0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.14);
+  backdrop-filter: blur(12px);
+  color: var(--text);
+  cursor:pointer;
+}
+.pillBtn--danger{
+  border-color: rgba(255,120,120,0.35);
+}
+
+.toggle{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size: 14px;
+  color: var(--muted);
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(0,0,0,0.18);
+  border: 1px solid rgba(255,255,255,0.12);
+}
+.toggle input{ transform: translateY(1px); }
+
+.spacer{ flex: 1; min-width: 8px; }
+
+.topRow3{
+  display:flex;
+  gap:14px;
+  flex-wrap:wrap;
+  padding: 0 4px;
+}
+.metaText{
+  font-size: 12px;
+  color: rgba(233,238,246,0.78);
+  text-shadow: 0 1px 10px rgba(0,0,0,0.35);
+}
+
+
+/* ===== Bottom Sheet ===== */
+.bottomSheet{
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  padding: 10px 14px 14px;
+  background: rgba(10, 14, 18, 0.55);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(255,255,255,0.14);
+  box-shadow: 0 -10px 30px rgba(0,0,0,0.35);
+}
+
+.sheetHandle{
+  width: 54px;
+  height: 6px;
+  border-radius: 999px;
+  margin: 0 auto 10px;
+  background: rgba(255,255,255,0.22);
+}
+
+.dateBar{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  padding: 6px 0 10px;
+}
+
+.navBtn{
+  width:44px;
+  height:38px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.14);
+  color: var(--text);
+  cursor:pointer;
+}
+
+.dateLabel{
+  min-width: 11em;
+  text-align:center;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.boardRow{
+  display:grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.boardCard{
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.10);
+  padding: 10px 10px 12px;
+}
+.boardTitle{
+  font-size: 12px;
+  color: rgba(233,238,246,0.85);
+  margin-bottom: 8px;
+}
+.boardMini{
+  height: 72px;
+  border-radius: 12px;
+  background: rgba(0,0,0,0.18);
+  border: 1px dashed rgba(255,255,255,0.18);
+  display:grid;
+  place-items:center;
+  color: rgba(233,238,246,0.55);
+  font-size: 12px;
+}
+
+.sheetFoot{
+  padding-top: 10px;
+}
+.hintText{
+  font-size: 12px;
+  color: rgba(233,238,246,0.65);
+}
+
+/* スマホ向け：上部ボタンが詰まる場合 */
+@media (max-width: 520px){
+  .topActions{ gap:8px; }
+  .fab{ width:40px; height:40px; font-size:16px; }
+  .searchPill{ height:40px; }
+  .boardMini{ height: 64px; }
+}
+
+/* ===== 見やすさ改善：上部情報まわり ===== */
+
+/* 上部全体を少しだけ濃く */
+.topHud{
+  background: linear-gradient(
+    to bottom,
+    rgba(255,255,255,0.22),
+    rgba(255,255,255,0.06)
+  );
+  border-radius: 18px;
+  padding: 10px;
+  backdrop-filter: blur(14px);
+}
+
+/* 検索バーを見やすく */
+.searchPill{
+  background: rgba(255,255,255,0.78);
+  border: 1px solid rgba(0,0,0,0.08);
+}
+
+.searchText{
+  color: #4b5563;
+  font-weight: 600;
+}
+
+.searchIcon{
+  opacity: 1;
+}
+
+/* 上部の小さい情報文字を濃くする */
+.metaText{
+  color: #0b2a6f;
+  font-weight: 700;
+  text-shadow: none;
+}
+
+/* 情報表示の行に背景をつける */
+.topRow3{
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.72);
+  border: 1px solid rgba(0,0,0,0.06);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+/* 星表示も見やすく */
+#starLabel{
+  color: #0b2a6f;
+  font-weight: 800;
+  background: rgba(255,255,255,0.7);
+  padding: 6px 10px;
+  border-radius: 999px;
+}
+
+/* トグル文字も少し濃く */
+.toggle{
+  color: #0b2a6f;
+  font-weight: 700;
+  background: rgba(255,255,255,0.75);
+  border: 1px solid rgba(0,0,0,0.06);
+}
+
+/* 自宅選択・削除ボタンも文字を見やすく */
+.pillBtn{
+  background: rgba(255,255,255,0.78);
+  color: #0b2a6f;
+  font-weight: 700;
+  border: 1px solid rgba(0,0,0,0.08);
+}
+
+/* 丸ボタンを少しはっきり */
+.fab{
+  background: rgba(255,255,255,0.78);
+  color: #0b2a6f;
+  border: 1px solid rgba(0,0,0,0.08);
+}
+
+.fab--soft{
+  background: rgba(255,255,255,0.72);
+}
+
+/* 下の年盤/月盤/日盤カードも少し見やすく */
+.boardCard{
+  background: rgba(255,255,255,0.12);
+}
+
+.boardTitle{
+  color: rgba(255,255,255,0.92);
+  font-weight: 700;
+}
+
+.boardMini{
+  color: rgba(255,255,255,0.7);
+}
+
+/* ===== 下部シート：折りたたみ ===== */
+.bottomSheet{
+  transition: transform .25s ease, height .25s ease, padding .25s ease;
+}
+
+/* 最小化：日付バーだけ見せる（地図が広くなる） */
+.bottomSheet.is-collapsed{
+  padding-bottom: 8px;
+}
+
+/* 最小化時は盤と注記を非表示 */
+.bottomSheet.is-collapsed .boardRow,
+.bottomSheet.is-collapsed .sheetFoot{
+  display: none;
+}
+
+/* ハンドルを押せるように */
+.sheetHandle{
+  border: none;
+  cursor: pointer;
+}
+
+/* 最小化時、ハンドルの位置を少し分かりやすく */
+.bottomSheet.is-collapsed .sheetHandle{
+  opacity: 0.85;
+}
+
+/* ハンドルをタップしやすく＆分かりやすく */
+.sheetHandle{
+  width: 90px;
+  height: 28px;            /* タップ領域を広げる */
+  border-radius: 999px;
+  margin: 0 auto 10px;
+  background: transparent; /* ボタン自体は透明 */
+  position: relative;
+}
+
+/* 中央の横棒（見た目） */
+.sheetHandle::before{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:50%;
+  width: 54px;
+  height: 6px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: rgba(255,255,255,0.22);
+}
+
+/* 追加：▲▼で開閉が分かる（任意） */
+.sheetHandle::after{
+  content:"▲▼";
+  position:absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  color: rgba(255,255,255,0.55);
+}
+
+/* ===== 夢叶カレンダー風：九宮ミニ盤 ===== */
+.miniGrid{
+  display:grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  height: 84px;
+}
+
+.miniCell{
+  position: relative;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.08);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+
+.miniCell.center{
+  background: rgba(255,255,255,0.16);
+}
+
+.miniPalace{
+  position:absolute;
+  left:8px;
+  top:6px;
+  font-size: 10px;
+  color: rgba(233,238,246,0.72);
+  letter-spacing: .5px;
+  font-weight: 700;
+}
+
+.miniNum{
+  font-size: 20px;
+  font-weight: 900;
+  color: rgba(255,255,255,0.92);
+  line-height: 1;
+}
+
+.miniMark{
+  position:absolute;
+  right:8px;
+  top:8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255,80,80,0.95);
+  box-shadow: 0 0 0 2px rgba(0,0,0,0.15);
+}
+
+/* 吉セルをうっすら黄色に（任意：地図と統一感） */
+.miniCell.good{
+  background: rgba(255,165,0,0.14);
+  border-color: rgba(255,165,0,0.22);
+}
+
+/* ===== 本物の盤の形に近いミニ盤 ===== */
+.miniKyu{
+  width: 100%;
+  height: 170px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+
+.miniKyu svg{
+  width: 150px;
+  height: 150px;
+  display: block;
+}
+
+.miniKyu .cellShape{
+  fill: #ffffff;
+  stroke: #222222;
+  stroke-width: 2.4;
+stroke-linejoin: round;
+}
+
+//.miniKyu .cellShape.topBottom{
+ // fill: #e9ddff; /* 上下だけほんのり薄紫 */
+//}
+
+.miniKyu .numText{
+  font-size: 18px;
+  font-weight: 700;
+  fill: #17305f;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.miniKyu .numText.centerNum{
+  fill: #c99616; /* 中央だけ金色 */
+}
+
+/* 8方位の配置（盤の位置：上が南） */
+.miniKyu .t  { left:50%; top:6%;  transform:translateX(-50%); }
+.miniKyu .b  { left:50%; bottom:6%; transform:translateX(-50%); }
+.miniKyu .r  { right:6%; top:50%; transform:translateY(-50%); }
+.miniKyu .l  { left:6%;  top:50%; transform:translateY(-50%); }
+
+.miniKyu .tr { right:12%; top:12%; }
+.miniKyu .tl { left:12%;  top:12%; }
+.miniKyu .br { right:12%; bottom:12%; }
+.miniKyu .bl { left:12%;  bottom:12%; }
+
+.miniKyu .num{
+  font-size: 18px;
+  line-height: 1;
+}
+
+.miniKyu .num.centerNum{
+  font-size: 20px;
+  color: #f5c35a; /* 中央は金っぽく */
+}
+
+/* 吉のセル（うっすら黄色） */
+.miniKyu .good{
+  background: rgba(255,165,0,0.18);
+  border-color: rgba(255,165,0,0.55);
+}
+
+/* 破（赤点） */
+.miniKyu .mark{
+  position:absolute;
+  right:8px;
+  top:8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255,80,80,0.95);
+  box-shadow: 0 0 0 2px rgba(0,0,0,0.15);
+}
+
+/* ===== 地図中央の十字マーク（見やすい版）===== */
+.centerCross{
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 52px;
+  height: 52px;
+  pointer-events: none;
+  z-index: 30;
+}
+
+/* 横線 */
+.centerCross .crossH{
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 42px;
+  height: 4px;
+  transform: translate(-50%, -50%);
+  background: #d93b3b; /* 濃い赤 */
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 2px rgba(255,255,255,0.95),   /* 白フチ */
+    0 0 10px rgba(255,255,255,0.45);    /* ほんのり発光 */
+}
+
+/* 縦線 */
+.centerCross .crossV{
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 42px;
+  transform: translate(-50%, -50%);
+  background: #d93b3b; /* 濃い赤 */
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 2px rgba(255,255,255,0.95),
+    0 0 10px rgba(255,255,255,0.45);
+}
+
+/* 中央リング */
+.centerCross .crossRing{
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  border: 2px solid rgba(255,255,255,0.98);
+  border-radius: 50%;
+  background: rgba(255,255,255,0.18);
+  box-shadow: 0 0 8px rgba(255,255,255,0.45);
+}
+
+/* ===== 年固定・月日セレクト ===== */
+.dateBar{
+  display:flex;
+  align-items:center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.datePicker{
+  display:flex;
+  align-items:center;
+  gap: 8px;
+}
+
+.yearFixed{
+  font-weight: 900;
+  color: rgba(255,255,255,0.92);
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.16);
+}
+
+.dateSelect{
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.92);
+  outline: none;
+}
+
+.dateSelect option{
+  color: #111;
+}
+
+/* ===== 上部HUDをスッキリ（圧縮版） ===== */
+
+/* 上部の余白を減らす */
+.topHud{
+  left: 10px;
+  right: 10px;
+  top: 8px;
+  gap: 6px;
+}
+
+/* 1段目（☰＋右ボタン群）をコンパクトに */
+.topRow{
+  gap: 8px;
+}
+
+/* ボタンを小さく（地図を広く） */
+.fab{
+  width: 40px;
+  height: 40px;
+  font-size: 16px;
+  border-radius: 14px; /* 丸より少し角、引き締まる */
+}
+
+/* 2段目（自宅選択/削除 + トグル + 本命星）も詰める */
+.topRow2{
+  gap: 6px;
+}
+
+/* ピル系を低く */
+.pillBtn{
+  height: 30px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.toggle{
+  padding: 4px 8px;
+  font-size: 13px;
+}
+
+/* 本命星ラベルも少し小さく */
+#starLabel{
+  padding: 5px 10px;
+  font-size: 13px;
+}
+
+/* 3段目（自宅・距離の帯）を薄くする */
+.topRow3{
+  padding: 6px 8px;
+  border-radius: 12px;
+}
+
+/* 情報文字のサイズを少し下げる */
+.metaText{
+  font-size: 12px;
+}
+
+/* ===== 上部を1列にまとめる ===== */
+.topHud{
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 20;
+}
+
+/* 1列ツールバー */
+.topToolbar{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.topToolbar::-webkit-scrollbar{
+  display: none;
+}
+
+/* 旧 row は使わなくなるので非表示でもOK */
+.topRow,
+.topRow2{
+  display: none;
+}
+
+/* 丸ボタン */
+.fab{
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+}
+
+/* テキストボタン */
+.pillBtn{
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* 吉・凶・恵方 */
+.toggle{
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.toggle input{
+  margin: 0;
+}
+
+/* 本命星 */
+.starLabel,
+#starLabel{
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* 下の情報バー */
+.topRow3{
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(255,255,255,0.18);
+}
+
+.metaText{
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+/* 情報帯を読みやすくする */
+.topRow3{
+  background: rgba(255,255,255,0.86);
+  border: 1px solid rgba(0,0,0,0.06);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.10);
+}
+
+.topRow3 .metaText{
+  color: #0b2a6f;
+  font-weight: 700;
+}
+
+/* 1列ツールバー */
+.topToolbar{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  overflow-x:auto;
+  white-space:nowrap;
+  scrollbar-width:none;
+}
+.topToolbar::-webkit-scrollbar{ display:none; }
+
+/* ===== 上部バーを読みやすくする（強制上書き） ===== */
+
+/* 1列ツールバー全体 */
+.topToolbar{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.topToolbar::-webkit-scrollbar{
+  display: none;
+}
+
+/* 上部の各ボタンを白地＋濃紺文字にする */
+.topToolbar .fab,
+.topToolbar .pillBtn,
+.topToolbar .toggle,
+.topToolbar .starLabel,
+.topToolbar #starLabel{
+  color: #0b2a6f !important;
+  background: rgba(255,255,255,0.88) !important;
+  border: 1px solid rgba(11,42,111,0.10) !important;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.10) !important;
+}
+
+/* トグルの中の文字も濃紺 */
+.topToolbar .toggle span{
+  color: #0b2a6f !important;
+  font-weight: 700;
+}
+
+/* チェックボックスの色 */
+.topToolbar .toggle input{
+  accent-color: #0b2a6f;
+}
+
+/* 上部の情報帯 */
+.topRow3{
+  background: rgba(255,255,255,0.92) !important;
+  border: 1px solid rgba(11,42,111,0.08) !important;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.10) !important;
+  border-radius: 16px;
+  padding: 10px 14px;
+}
+
+/* 情報帯の文字を濃紺にする */
+.topRow3 .metaText,
+.topRow3 #homeLabel,
+.topRow3 #centerInfo{
+  color: #0b2a6f !important;
+  font-weight: 700 !important;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* 本命星ラベルも濃紺で見やすく */
+#starLabel{
+  color: #0b2a6f !important;
+  font-weight: 700 !important;
+}
+
+/* ===== ヘルプモーダル ===== */
+.modal.is-hidden{ display:none; }
+
+.modal{
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+}
+
+.modalBackdrop{
+  position:absolute;
+  inset:0;
+  background: rgba(0,0,0,0.35);
+  backdrop-filter: blur(4px);
+}
+
+.modalCard{
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%,-50%);
+  width: min(520px, calc(100vw - 24px));
+  max-height: min(80vh, 640px);
+  overflow: auto;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.92);
+  border: 1px solid rgba(11,42,111,0.10);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.22);
+  color: #0b2a6f;
+}
+
+.modalHeader{
+  display:flex;
+  align-items:center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(11,42,111,0.08);
+}
+
+.modalTitle{
+  font-weight: 900;
+  font-size: 16px;
+}
+
+.modalClose{
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  border: 1px solid rgba(11,42,111,0.10);
+  background: rgba(255,255,255,0.9);
+  cursor: pointer;
+}
+
+.modalBody{
+  padding: 14px 16px 18px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.modalBody h4{
+  margin: 12px 0 6px;
+  font-size: 14px;
+}
+
+.modalBody ul{
+  margin: 0 0 10px 18px;
+}
+
+.swatch{
+  display:inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  border: 1px solid rgba(0,0,0,0.15);
+}
+.swatch.good{ background:#FFA500; }
+.swatch.bad { background:#6D28D9; }
+.swatch.eho { background:#d4af37; }
+
+/* ☰が確実に押せるようにする */
+.topHud, .topToolbar{
+  position: relative;
+  z-index: 200;
+}
+
+#menuBtn{
+  pointer-events: auto;
+}
+
+/* モーダルは最前面 */
+.modal{
+  z-index: 9999;
+}
+
+.helpVersion{
+  margin: 0 0 10px;
+  font-weight: 800;
+  color: rgba(11,42,111,0.85);
+}

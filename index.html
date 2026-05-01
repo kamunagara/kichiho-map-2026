@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>九星吉方位マップ</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <!-- 地図（背景） -->
+  <div id="mapWrap">
+    <div id="map"></div>
+    <!-- ★ここを追加：目立つ中心＋印 -->
+  <div id="centerCross" class="centerCross" aria-hidden="true">
+    <span class="crossH"></span>
+    <span class="crossV"></span>
+    <span class="crossRing"></span>
+  </div>
+</div>
+
+  <!-- 上部HUD -->
+<div class="topHud">
+
+  <div class="topToolbar">
+    <button id="menuBtn" class="fab" type="button" aria-label="menu">☰</button>
+
+    <button id="setHomeGps" class="fab" type="button" title="現在地を自宅に設定">🏠</button>
+    <button id="showCurrent" class="fab" type="button" title="現在地を表示">📍</button>
+    
+    <button id="pickHome" class="pillBtn" type="button">地図で自宅を選ぶ</button>
+    <button id="clearHome" class="pillBtn" type="button">自宅を削除</button>
+
+    <label class="toggle"><input id="toggleGood" type="checkbox" checked><span>吉</span></label>
+    <label class="toggle"><input id="toggleBad" type="checkbox" checked><span>凶</span></label>
+    <label class="toggle"><input id="toggleEho" type="checkbox" checked><span>恵方</span></label>
+
+   <div class="honmeiWrap">
+  <label for="honmeiSelect" class="honmeiLabel">本命星</label>
+  <select id="honmeiSelect" class="honmeiSelect">
+    <option value="1">一白水星</option>
+    <option value="2">二黒土星</option>
+    <option value="3">三碧木星</option>
+    <option value="4">四緑木星</option>
+    <option value="5">五黄土星</option>
+    <option value="6">六白金星</option>
+    <option value="7">七赤金星</option>
+    <option value="8">八白土星</option>
+    <option value="9">九紫火星</option>
+  </select>
+</div>
+
+<!-- ※保険：app.jsがstarLabelを参照していても落ちないように残す（非表示） -->
+<div id="starLabel" style="display:none"></div> 
+
+  </div>
+
+  <div class="topRow3">
+    <div class="metaText">
+     <span id="centerInfo"></span>
+　<span id="homeLabel" style="display:none">未設定</span>
+    </div>
+  </div>
+
+</div>
+
+  
+  <!-- 下部パネル -->
+<div id="bottomSheet" class="bottomSheet">
+  <button id="sheetToggle" class="sheetHandle" type="button" aria-label="toggle sheet"></button>
+
+  <div class="dateBar">
+  <div class="datePicker">
+    <span id="yearFixed" class="yearFixed"></span>
+    <select id="monthSelect" class="dateSelect"></select>
+    <select id="daySelect" class="dateSelect"></select>
+  </div>
+
+  <div id="dateLabel" class="dateLabel"></div>
+</div>
+
+  <div class="boardRow">
+  <div class="boardCard">
+  <div class="boardTitle">年盤</div>
+  <div id="miniYear" class="miniKyu"></div>
+</div>
+
+<div class="boardCard">
+  <div class="boardTitle">月盤</div>
+  <div id="miniMonth" class="miniKyu"></div>
+</div>
+
+<div class="boardCard">
+  <div class="boardTitle">日盤</div>
+  <div id="miniDay" class="miniKyu"></div>
+</div>
+  </div>
+
+  <div class="sheetFoot">
+    <div class="hintText">※盤の中身は次のステップで連動表示にします</div>
+  </div>
+</div>
+
+  <!-- ★APIキー -->
+  <script>
+    window.GMAPS_API_KEY = "AIzaSyCgEhDaJ11Uym9Unvw9Gvkf8Bd8gLJk4VE";
+  </script>
+
+<script id="honmeiData" type="application/json">
+{
+  "version": "2026-common-monthBlocks",
+  "monthBlocks": [
+    {
+      "id": "2025-12",
+      "label": "2025年12月",
+      "range": {
+        "start": "2025-12-05",
+        "end": "2026-01-04"
+      },
+      "goodGods": [
+        "坎",
+        "乾",
+        "離"
+      ],
+      "tendo": [
+        "巽"
+      ],
+      "board": {
+        "grid": [
+          9,
+          5,
+          7,
+          8,
+          1,
+          3,
+          4,
+          6,
+          2
+        ],
+        "marks": {}
+      },
+      "message": {
+        "good": [
+          "生活・心・環境を整える（不要な物・習慣・考え方を見直す）",
+          "体調管理・内面のケアを優先する（睡眠・食事・休息）",
+          "物事を俯瞰して見る時間を持つ（流れを見極める）"
+        ],
+        "caution": [
+          "焦って動き出さない（結果を急がない）",
+          "感情的な言動・極端な判断を避ける",
+          "あれもこれも手を出さない（一点集中）"
+        ]
+      }
+    },
+    {
+      "id": "2026-01",
+      "label": "2026年1月",
+      "kichiDirs": [
+        "NE",
+        "E"
+      ],
+      "range": {
+        "start": "2026-01-05",
+        "end": "2026-02-03"
+      },
+      "goodGods": [
+        "震"
+      ],
+      "tendo": [
+        "兌"
+      ],
+      "board": {
+        "grid": [
+          8,
+          4,
+          6,
+          7,
+          9,
+          2,
+          3,
+          5,
+          1
+        ],
+        "marks": {
+          "ankensatsuPalace": "離",
+          "haType": "月破",
+          "haPalace": "坤"
+        }
+      },
+      "message": {
+        "good": [
+          "人のために動く・与える行動を意識する（経験・知識・時間を分かち合う）",
+          "目標や立場にふさわしい振る舞いを心がける（言葉・態度・身だしなみ）",
+          "決断が必要なことは“正道”を選ぶ（誠実さが信頼に）"
+        ],
+        "caution": [
+          "強引さ・独断専行に注意（反発を招きやすい）",
+          "プライドや上から目線を避ける（謙虚さ）",
+          "約束・契約・ルールの軽視に注意（細部まで確認）"
+        ]
+      }
+    },
+    {
+      "id": "2026-02",
+      "label": "2026年2月",
+      "kichiDirs": [
+        "S",
+        "N",
+        "SE"
+      ],
+      "goodGods": [
+        "坎",
+        "兌"
+      ],
+      "tendo": [
+        "離"
+      ],
+      "board": {
+        "grid": [
+          7,
+          3,
+          5,
+          6,
+          8,
+          1,
+          2,
+          4,
+          9
+        ],
+        "marks": {
+          "ankensatsuPalace": "艮",
+          "haType": "月破",
+          "haPalace": "坤"
+        }
+      }
+    },
+    {
+      "id": "2026-03",
+      "label": "2026年3月",
+      "kichiDirs": [
+        "N",
+        "SE"
+      ],
+      "goodGods": [
+        "震",
+        "兌",
+        "艮",
+        "離"
+      ],
+      "tendo": [
+        "坤"
+      ],
+      "board": {
+        "grid": [
+          6,
+          2,
+          4,
+          5,
+          7,
+          9,
+          1,
+          3,
+          8
+        ],
+        "marks": {
+          "ankensatsuPalace": "兌",
+          "haType": "月破",
+          "haPalace": "兌"
+        }
+      }
+    },
+    {
+      "id": "2026-04",
+      "label": "2026年4月",
+      "kichiDirs": [
+        "E",
+        "SW"
+      ],
+      "goodGods": [
+        "離"
+      ],
+      "tendo": [
+        "坎"
+      ],
+      "board": {
+        "grid": [
+          5,
+          1,
+          3,
+          4,
+          6,
+          8,
+          9,
+          2,
+          7
+        ],
+        "marks": {
+          "ankensatsuPalace": "乾",
+          "haType": "月破",
+          "haPalace": "乾"
+        }
+      }
+    },
+    {
+      "id": "2026-05",
+      "label": "2026年5月",
+      "kichiDirs": [
+        "E",
+        "W",
+        "SE"
+      ],
+      "goodGods": [
+        "震",
+        "離"
+      ],
+      "tendo": [
+        "兌"
+      ],
+      "board": {
+        "grid": [
+          4,
+          9,
+          2,
+          3,
+          5,
+          7,
+          8,
+          1,
+          6
+        ],
+        "marks": {
+          "haType": "月破",
+          "haPalace": "乾"
+        }
+      }
+    },
+    {
+      "id": "2026-06",
+      "label": "2026年6月",
+      "kichiDirs": [
+        "W"
+      ],
+      "goodGods": [
+        "坎",
+        "巽",
+        "兌",
+        "離"
+      ],
+      "tendo": [
+        "乾"
+      ],
+      "board": {
+        "grid": [
+          3,
+          8,
+          1,
+          2,
+          4,
+          6,
+          7,
+          9,
+          5
+        ],
+        "marks": {
+          "ankensatsuPalace": "巽",
+          "haType": "月破",
+          "haPalace": "坎"
+        }
+      }
+    },
+    {
+      "id": "2026-07",
+      "label": "2026年7月",
+      "kichiDirs": [
+        "S",
+        "NW"
+      ],
+      "goodGods": [
+        "兌",
+        "離"
+      ],
+      "tendo": [
+        "震"
+      ],
+      "board": {
+        "grid": [
+          2,
+          7,
+          9,
+          1,
+          3,
+          5,
+          6,
+          8,
+          4
+        ],
+        "marks": {
+          "ankensatsuPalace": "震",
+          "haType": "月破",
+          "haPalace": "艮"
+        }
+      }
+    },
+    {
+      "id": "2026-08",
+      "label": "2026年8月",
+      "kichiDirs": [
+        "S",
+        "N",
+        "W"
+      ],
+      "goodGods": [
+        "離"
+      ],
+      "tendo": [
+        "坎"
+      ],
+      "board": {
+        "grid": [
+          1,
+          6,
+          8,
+          9,
+          2,
+          4,
+          5,
+          7,
+          3
+        ],
+        "marks": {
+          "ankensatsuPalace": "坤",
+          "haType": "月破",
+          "haPalace": "艮"
+        }
+      }
+    },
+    {
+      "id": "2026-09",
+      "label": "2026年9月",
+      "kichiDirs": [
+        "W",
+        "NE",
+        "SW"
+      ],
+      "goodGods": [
+        "坤",
+        "震",
+        "兌"
+      ],
+      "tendo": [
+        "艮"
+      ],
+      "board": {
+        "grid": [
+          9,
+          5,
+          7,
+          8,
+          1,
+          3,
+          4,
+          6,
+          2
+        ],
+        "marks": {
+          "ankensatsuPalace": "坎",
+          "haType": "月破",
+          "haPalace": "震"
+        }
+      }
+    },
+    {
+      "id": "2026-10",
+      "label": "2026年10月",
+      "kichiDirs": [
+        "E",
+        "NE",
+        "SW"
+      ],
+      "goodGods": [
+        "坎",
+        "兌"
+      ],
+      "tendo": [
+        "離"
+      ],
+      "board": {
+        "grid": [
+          8,
+          4,
+          6,
+          7,
+          9,
+          2,
+          3,
+          5,
+          1
+        ],
+        "marks": {
+          "ankensatsuPalace": "離",
+          "haType": "月破",
+          "haPalace": "巽"
+        }
+      }
+    },
+    {
+      "id": "2026-11",
+      "label": "2026年11月",
+      "kichiDirs": [
+        "S",
+        "E",
+        "N"
+      ],
+      "goodGods": [
+        "兌",
+        "離"
+      ],
+      "tendo": [
+        "震"
+      ],
+      "board": {
+        "grid": [
+          7,
+          3,
+          5,
+          6,
+          8,
+          1,
+          2,
+          4,
+          9
+        ],
+        "marks": {
+          "ankensatsuPalace": "艮",
+          "haType": "月破",
+          "haPalace": "巽"
+        }
+      }
+    },
+    {
+      "id": "2026-12",
+      "label": "2026年12月",
+      "kichiDirs": [
+        "SE",
+        "N"
+      ],
+      "goodGods": [
+        "坎",
+        "乾",
+        "離"
+      ],
+      "tendo": [
+        "巽"
+      ],
+      "board": {
+        "grid": [
+          6,
+          2,
+          4,
+          5,
+          7,
+          9,
+          1,
+          3,
+          8
+        ],
+        "marks": {
+          "ankensatsuPalace": "兌",
+          "haType": "月破",
+          "haPalace": "離"
+        }
+      }
+    }
+  ],
+  "yearFortuneByPalace": {
+    "巽": {
+      "fortuneName": "福運",
+      "keyword": "調和",
+      "text": "人から信用を得て、努力のかいあって花が咲く時です。最高の運気の年になります。何事も『ととのい』『まとまり』やすい年となります。盛運の好調の年ですが、軽々しい行動になりがちで、失敗のもととなります。この年に入ったら信用を得ることが先決です。顔にも心にも笑顔を絶やさず、常に喜びを持って他人に接することです。交際範囲も広がり、結婚運も良好です。"
+    },
+    "離": {
+      "fortuneName": "頂上運",
+      "keyword": "自然の恵",
+      "text": "運勢は分かれ目であり、また、輝き・名誉を得る年です。頂上に登りきった状態であり、下降を始める時でもあります。全てのものが表に現れてきます。努力や研究の成果が表彰されたり、受賞・栄誉などの話も出やすいので、感謝して受け取るべきでしょう。逆に仕事のミス、隠し事も表に現れてきます。文章、証書、印鑑の間違いが起きやすいので注意が必要です。地道な努力が報われる年です。"
+    },
+    "坤": {
+      "fortuneName": "準備運",
+      "keyword": "一歩一歩を確実に",
+      "text": "物事に対してコツコツと真面目に労働する年です。一般的に『後厄』の年回りになります。田植えに例えると『種まき』の時期です。何事も焦ったり無理をするのは禁物です。沈着冷静に本業を守り、誠実にコツコツと地味な努力を続けることです。『コツコツ』『努力』を心がければ、徐々に運の開く開運期となっていきます。"
+    },
+    "震": {
+      "fortuneName": "開運",
+      "keyword": "眠っている力",
+      "text": "発展・進出の年であり、運気の開けてくる年回りになります。本来の力を発揮できる機運にあたり、自然に力が湧いてきて、じっとしていられない気分の時です。この年に入ったら心機一転、新しい方向・新しい行動を心がけることです。旧来のことや古い因縁はスパッと切り捨て、前向きに進みましょう。ただし突進しすぎやすいので、慎重さと頭脳プレーが必要です。"
+    },
+    "中": {
+      "fortuneName": "静観運",
+      "keyword": "内面・内部充実",
+      "text": "実行に移さず静観し、次の年の準備期間となります。善事善行を行ってきた人には吉事が、誤った方針を続けてきた人には凶事が極端に現れます。『大変化の年』ともいわれ、結婚・転業・独立・移転・増改築・新築などの問題も出てきます。自分の力に応じた行動は良い結果を招きますが、あちらこちらに手を出すと八方塞がりになります。中心的存在になるときです。"
+    },
+    "兌": {
+      "fortuneName": "喜楽運",
+      "keyword": "ありがとう",
+      "text": "仕事の成果と喜び、趣味なども充実していく年です。しかし、喜びと引き換えに失費の重なる年でもあります。気の緩みが生じ、喜楽に目が向きやすい時です。喜びにつながることは大いに実行して良い年ですが、金銭的な出費は覚悟が必要です。調子に乗って口数が多くなり、言葉の災いが起きやすいので注意しましょう。"
+    },
+    "艮": {
+      "fortuneName": "継承運",
+      "keyword": "改善",
+      "text": "現状の転換・改革を計画し、貯蓄に心がける年となります。従来の方向性や計画の見直しなど、変化の必要に迫られることもあるでしょう。良くも悪くも変化が表に出てきます。心が波立ち焦りがちになりますが、何事も静観し研究しながら、じっくり進むことが大切です。心も環境も『変化の年』として行動しましょう。"
+    },
+    "坎": {
+      "fortuneName": "創始運",
+      "keyword": "あるがままに",
+      "text": "もののはじめ・創始・計画の年であり、同時に最も苦しく厄を背負いやすい年です。一般的に『本厄』『大厄』と呼ばれ、万事に注意が必要な年回りとなります。仕事や事業の停滞、体調不良が出やすくなります。この年は焦らず、計画を練り、知識を深め、研究することが大吉です。栄気を養う一年としましょう。"
+    },
+    "乾": {
+      "fortuneName": "強運",
+      "keyword": "与える心",
+      "text": "人々の労をねぎらい施す時で、自分の力が増大し、利益も増大する傾向のある年です。目標を再検討し、大きな目標を掲げて努力すれば、より一層の恵みを得ることができます。行動力が高まる年ですが、柔軟性を忘れないことが大切です。チャンスの多い年となるため、忙しさによる体調管理には十分注意しましょう。"
+    }
+  }
+}
+</script>
+
+
+  <script src="app.js"></script>
+
+  <script>
+    const s = document.createElement("script");
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${window.GMAPS_API_KEY}&callback=initMap`;
+    s.async = true;
+    s.defer = true;
+    document.head.appendChild(s);
+  </script>
+
+<!-- ☰ ヘルプモーダル -->
+<div id="helpModal" class="modal is-hidden" aria-hidden="true">
+  <div class="modalBackdrop" id="helpCloseBg"></div>
+  <div class="modalCard" role="dialog" aria-modal="true" aria-label="使い方">
+    <div class="modalHeader">
+      <div class="modalTitle">使い方</div>
+      <button id="helpCloseBtn" class="modalClose" type="button" aria-label="close">✕</button>
+    </div>
+
+    <div class="modalBody">
+<p class="helpVersion">2026年版</p>
+      <h4>距離の目安</h4>
+      <ul>
+        <li>日盤：<b>0.75km〜4km</b></li>
+        <li>月盤：<b>4km〜40km</b></li>
+        <li>年盤：<b>40km〜120km</b></li>
+      </ul>
+
+      <h4>色の見方</h4>
+      <ul>
+        <li><span class="swatch good"></span> 黄色：吉方位</li>
+        <li><span class="swatch bad"></span> 紫：凶方位</li>
+        <li><span class="swatch eho"></span> 金の線：恵方</li>
+      </ul>
+
+      <h4>操作</h4>
+      <ul>
+        <li>🏠：現在地を自宅に設定</li>
+        <li>📍：現在地を表示</li>
+         <li>吉／凶／恵方：表示のON/OFF</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
